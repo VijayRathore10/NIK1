@@ -2,9 +2,16 @@ import HeroSlider from '@/components/HeroSlider';
 import CategoryTabsSection from '@/components/CategoryTabsSection';
 import TestimonialCarousel from '@/components/TestimonialCarousel';
 import AboutSection from '@/components/AboutSection';
+import ExportMarketsSection from '@/components/ExportMarketsSection';
 import FaqSection from '@/components/FaqSection';
 import { getCategories, getProducts, getTestimonials, getSiteSettings } from '@/lib/data';
-import { DEFAULT_SITE_SETTINGS, getSiteBaseUrl } from '@/lib/validation';
+import {
+  buildFaqSchema,
+  buildOrganizationSchema,
+  buildWebsiteSchema,
+  GLOBAL_FAQ_ITEMS,
+  serializeJsonLd,
+} from '@/lib/seo';
 
 export const revalidate = 300;
 
@@ -16,37 +23,23 @@ export default async function HomePage() {
     getSiteSettings(),
   ]);
 
-  const baseUrl = getSiteBaseUrl();
-  const organizationSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'NIK EXPORTS',
-    url: baseUrl,
-    logo: `${baseUrl}/logo.png`,
-    description:
-      settings?.aboutText?.replace(/SSG Motors/g, 'Nik Exports') ||
-      DEFAULT_SITE_SETTINGS.aboutText,
-    email: settings?.contactEmail || DEFAULT_SITE_SETTINGS.contactEmail,
-    telephone: settings?.contactPhone || DEFAULT_SITE_SETTINGS.contactPhone,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: settings?.address || DEFAULT_SITE_SETTINGS.address,
-      addressCountry: 'IN',
-    },
-    sameAs: [
-      settings?.socialLinks?.facebook,
-      settings?.socialLinks?.instagram,
-      settings?.socialLinks?.linkedin,
-    ].filter(Boolean),
-  };
+  const organizationSchema = buildOrganizationSchema(settings);
+  const websiteSchema = buildWebsiteSchema();
+  const faqSchema = buildFaqSchema(GLOBAL_FAQ_ITEMS);
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(organizationSchema).replace(/</g, '\\u003c'),
-        }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
       />
 
       {/* 16:10 Hero Slider Section with Transparent Navbar Overlay */}
@@ -57,6 +50,9 @@ export default async function HomePage() {
 
       {/* About NIK EXPORTS Section */}
       <AboutSection />
+
+      {/* Target Africa & Global Export Corridors Section */}
+      <ExportMarketsSection />
 
       {/* Frequently Asked Questions Section */}
       <FaqSection />

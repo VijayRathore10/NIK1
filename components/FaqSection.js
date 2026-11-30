@@ -2,27 +2,14 @@
 
 import { useState } from 'react';
 import { ChevronDown, HelpCircle } from 'lucide-react';
+import { GLOBAL_FAQ_ITEMS } from '@/lib/seo';
 
-const FAQ_ITEMS = [
-  {
-    question: 'Which country do you export to?',
-    answer:
-      'We export to over 100 countries around the world, primarily Africa, South America, and Asia.',
-  },
-  {
-    question: 'What are the products you have in stock?',
-    answer:
-      'We stock a wide variety of trucks, buses, heavy equipments, and agricultural equipment. New models are frequently added to our regular stock and can be sourced on demand.',
-  },
-  {
-    question: 'How can I buy from NIK EXPORTS?',
-    answer:
-      'You can request a quote directly via our website, and one of our specialists will promptly get in touch with you. Alternatively, you can get directly contact our specialist through the contact section of our webpage.',
-  },
-];
-
-export default function FaqSection() {
-  const [openIndex, setOpenIndex] = useState(null);
+export default function FaqSection({
+  items = GLOBAL_FAQ_ITEMS,
+  title = 'Frequently Asked Questions',
+  subtitle = 'Everything you need to know about LHD & RHD vehicle exports from India, FOB Mundra / Nhava Sheva shipping, inspection certificates, and fleet quotations.',
+}) {
+  const [openIndex, setOpenIndex] = useState(0);
 
   const toggleItem = (index) => {
     setOpenIndex((prev) => (prev === index ? null : index));
@@ -38,16 +25,16 @@ export default function FaqSection() {
             <span>Got Questions?</span>
           </div>
           <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#102035] uppercase tracking-tight mb-4">
-            Frequently Asked Questions
+            {title}
           </h2>
           <p className="text-[#3E4C59] text-base sm:text-lg leading-relaxed max-w-2xl mx-auto font-normal">
-            Everything you need to know about our global commercial export services, inventory availability, and order process.
+            {subtitle}
           </p>
         </div>
 
         {/* Accordion Questions List */}
         <div className="space-y-4">
-          {FAQ_ITEMS.map((item, index) => {
+          {(items || []).map((item, index) => {
             const isOpen = openIndex === index;
             return (
               <div

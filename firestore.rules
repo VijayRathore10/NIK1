@@ -72,13 +72,16 @@ service cloud.firestore {
     function isValidSiteSettings(data) {
       return data.keys().hasOnly([
           'tagline', 'aboutText', 'contactEmail', 'contactPhone',
-          'address', 'socialLinks', 'heroImages'
+          'address', 'socialLinks', 'heroImages',
+          'googleSiteVerification', 'gaMeasurementId'
         ]) &&
         optionalString(data, 'tagline', 200) &&
         optionalString(data, 'aboutText', 2500) &&
         optionalString(data, 'contactEmail', 254) &&
         optionalString(data, 'contactPhone', 40) &&
         optionalString(data, 'address', 400) &&
+        optionalString(data, 'googleSiteVerification', 128) &&
+        optionalString(data, 'gaMeasurementId', 32) &&
         (!('socialLinks' in data) || data.socialLinks is map) &&
         (!('heroImages' in data) || (data.heroImages is list && data.heroImages.size() <= 10));
     }

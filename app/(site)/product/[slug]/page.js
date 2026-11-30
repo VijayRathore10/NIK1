@@ -3,6 +3,13 @@ import InquiryForm from '@/components/InquiryForm';
 import { getProductBySlug, getProducts, getSiteSettings } from '@/lib/data';
 import { resolveImage } from '@/lib/image';
 import { formatWhatsAppUrl, getSiteBaseUrl } from '@/lib/validation';
+import {
+  buildBreadcrumbSchema,
+  buildProductSchema,
+  inferVehicleBrand,
+  OG_IMAGE_PATH,
+  serializeJsonLd,
+} from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -12,6 +19,8 @@ import {
   FileCheck,
   Globe2,
   MessageCircle,
+  Anchor,
+  Compass,
 } from 'lucide-react';
 
 export const revalidate = 300;
@@ -29,25 +38,39 @@ export async function generateMetadata({ params }) {
   const product = await getProductBySlug(slug);
   if (!product) return { title: 'Vehicle Details' };
 
-  const description =
-    product.description?.slice(0, 160) ||
-    `Specifications and international export quotation for ${product.name} from NIK EXPORTS.`;
-  const ogImage = resolveImage(product.cardImage || product.gallery?.[0]);
+  const brand = inferVehicleBrand(product.name);
+  const categoryTitle = product.category?.title || 'Commercial Vehicle';
+  const rawDesc = product.description?.replace(/\s+/g, ' ').trim();
+  const description = rawDesc
+    ? `${rawDesc.slice(0, 128)}${rawDesc.length > 128 ? '...' : ''} LHD/RHD FOB Mundra.`
+    : `Brand new export-ready ${product.name} (${brand} ${categoryTitle}). Available in LHD & RHD configurations FOB Mundra / Nhava Sheva & CIF Africa.`;
+
+  const ogImage = product.cardImage || product.gallery?.[0]
+    ? resolveImage(product.cardImage || product.gallery?.[0])
+    : OG_IMAGE_PATH;
 
   return {
-    title: product.name,
+    title: `${product.name} — Export Price & Specs`,
     description,
+    keywords: [
+      product.name,
+      `${product.name} export price`,
+      `${product.name} Africa`,
+      `${brand} export India`,
+      'LHD RHD export',
+      'FOB Mundra Nhava Sheva',
+    ],
     alternates: { canonical: `/product/${product.slug}` },
     openGraph: {
       type: 'website',
-      title: `${product.name} | NIK EXPORTS`,
+      title: `${product.name} — Export Price & Specs | NIK EXPORTS`,
       description,
       url: `/product/${product.slug}`,
       images: [{ url: ogImage, alt: product.name }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${product.name} | NIK EXPORTS`,
+      title: `${product.name} — Export Price & Specs | NIK EXPORTS`,
       description,
       images: [ogImage],
     },
@@ -71,7 +94,7 @@ export default async function ProductPage({ params }) {
 
   const whatsappUrl = formatWhatsAppUrl(
     settings?.socialLinks?.whatsapp || settings?.contactPhone,
-    `Hello NIK EXPORTS, I would like an export quotation and port delivery details for: ${product.name}`
+    `Hello NIK EXPORTS, I would like an export quotation (FOB/CIF & LHD/RHD availability) for: ${product.name}`
   );
 
   const baseUrl = getSiteBaseUrl();
@@ -80,37 +103,25 @@ export default async function ProductPage({ params }) {
     ? `${baseUrl}${primaryImage}`
     : primaryImage;
 
-  const productSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.name,
-    description:
-      product.description ||
-      `Export-ready ${product.name} supplied worldwide by NIK EXPORTS.`,
-    image: absoluteImage,
-    category: product.category?.title || 'Commercial Vehicles',
-    brand: {
-      '@type': 'Organization',
-      name: 'NIK EXPORTS',
-    },
-    offers: {
-      '@type': 'Offer',
-      url: `${baseUrl}/product/${product.slug}`,
-      availability: 'https://schema.org/InStock',
-      seller: {
-        '@type': 'Organization',
-        name: 'NIK EXPORTS',
-      },
-    },
-  };
+  const productSchema = buildProductSchema(product, absoluteImage, baseUrl);
+  const breadcrumbItems = [
+    { name: 'Home', path: '/' },
+    ...(product.category?.slug
+      ? [{ name: product.category.title || 'Category', path: `/category/${product.category.slug}` }]
+      : []),
+    { name: product.name, path: `/product/${product.slug}` },
+  ];
+  const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
 
   return (
     <article className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-20">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(productSchema).replace(/</g, '\\u003c'),
-        }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(productSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
       />
 
       {/* 1. Breadcrumb Navigation */}
@@ -241,6 +252,56 @@ export default async function ProductPage({ params }) {
             </section>
           )}
 
+          {/* Export Configuration & Shipping Summary */}
+          <section
+            aria-label="Export Configuration and Shipping Summary"
+            className="bg-[#102035] text-paper rounded-xl p-6 sm:p-7 border border-paper/10"
+          >
+            <span className="mono-label text-[11px] uppercase tracking-wider text-amber font-bold block mb-2">
+              Export Readiness &amp; Logistics
+            </span>
+            <h2 className="font-display text-xl sm:text-2xl font-bold uppercase text-white mb-4">
+              FOB Mundra / Nhava Sheva &amp; Africa Port Delivery
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-paper/80 leading-relaxed">
+              <div className="flex items-start gap-2.5">
+                <Compass className="w-4 h-4 text-amber shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold text-white uppercase">LHD &amp; RHD Steering Options</p>
+                  <p className="mt-0.5">
+                    Matched to destination regulations across{' '}
+                    <Link href="/export/west-africa" className="text-amber hover:underline">
+                      West
+                    </Link>
+                    ,{' '}
+                    <Link href="/export/central-africa" className="text-amber hover:underline">
+                      Central
+                    </Link>
+                    ,{' '}
+                    <Link href="/export/east-africa" className="text-amber hover:underline">
+                      East
+                    </Link>
+                    , and{' '}
+                    <Link href="/export/southern-africa" className="text-amber hover:underline">
+                      Southern Africa
+                    </Link>
+                    .
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <Anchor className="w-4 h-4 text-amber shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold text-white uppercase">Flexible Payment &amp; Shipping</p>
+                  <p className="mt-0.5">
+                    Wholesale FOB Mundra / Nhava Sheva or CIF seaport pricing. TT and confirmed
+                    irrevocable LC accepted.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
           {/* Export Guarantee Pillars */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
             <div className="p-4 bg-white/70 border border-line rounded-lg flex items-start gap-3">
@@ -280,7 +341,7 @@ export default async function ProductPage({ params }) {
                 Request Export Quotation
               </h2>
               <p className="text-xs text-graphite mt-1">
-                Receive freight rates, port transit times, and vehicle pricing CIF to your destination.
+                Receive FOB Mundra / Nhava Sheva or CIF port pricing, LHD/RHD options, and vessel transit times.
               </p>
             </div>
 

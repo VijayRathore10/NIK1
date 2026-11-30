@@ -59,7 +59,9 @@
         "contactPhone": { "type": "string", "maxLength": 40 },
         "address": { "type": "string", "maxLength": 400 },
         "socialLinks": { "type": "object" },
-        "heroImages": { "type": "array" }
+        "heroImages": { "type": "array" },
+        "googleSiteVerification": { "type": "string", "maxLength": 128 },
+        "gaMeasurementId": { "type": "string", "maxLength": 32 }
       }
     },
     "Inquiry": {

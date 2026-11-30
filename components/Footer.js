@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import Logo from './Logo';
 import {
   DEFAULT_SITE_SETTINGS,
@@ -77,7 +78,7 @@ export default function Footer({ settings }) {
 
   return (
     <footer className="bg-steel text-paper mt-24 border-t border-line/20">
-      <div className="mx-auto max-w-7xl px-5 md:px-8 py-14 grid gap-10 md:grid-cols-3">
+      <div className="mx-auto max-w-7xl px-5 md:px-8 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="mb-4 pt-[5px]">
             <Logo isWhite={true} priority={false} className="h-[31px] sm:h-[34px] md:h-[39px] w-auto" />
@@ -85,6 +86,42 @@ export default function Footer({ settings }) {
           <p className="text-sm text-paper/70 leading-relaxed max-w-sm">
             {aboutText}
           </p>
+        </div>
+
+        <div>
+          <p className="mono-label text-xs uppercase text-amber mb-3">Export Markets</p>
+          <ul className="text-sm text-paper/80 space-y-2">
+            <li>
+              <Link href="/export" className="hover:text-amber transition-colors">
+                All Export Corridors
+              </Link>
+            </li>
+            <li>
+              <Link href="/export/west-africa" className="hover:text-amber transition-colors">
+                West Africa (LHD)
+              </Link>
+            </li>
+            <li>
+              <Link href="/export/central-africa" className="hover:text-amber transition-colors">
+                Central Africa (LHD)
+              </Link>
+            </li>
+            <li>
+              <Link href="/export/east-africa" className="hover:text-amber transition-colors">
+                East Africa &amp; Djibouti
+              </Link>
+            </li>
+            <li>
+              <Link href="/export/southern-africa" className="hover:text-amber transition-colors">
+                Southern Africa (RHD)
+              </Link>
+            </li>
+            <li>
+              <Link href="/export/special-vehicles" className="hover:text-amber transition-colors">
+                Special Application Vehicles
+              </Link>
+            </li>
+          </ul>
         </div>
 
         <div>
@@ -113,6 +150,15 @@ export default function Footer({ settings }) {
                 </p>
               ))}
             </li>
+            <li className="pt-2 flex items-center gap-4 text-xs mono-label uppercase text-paper/70">
+              <Link href="/about" className="hover:text-amber transition-colors">
+                About Us
+              </Link>
+              <span className="text-paper/30">·</span>
+              <Link href="/contact" className="hover:text-amber transition-colors">
+                Request Quote
+              </Link>
+            </li>
           </ul>
         </div>
 
@@ -136,6 +182,9 @@ export default function Footer({ settings }) {
               );
             })}
           </div>
+          <p className="mt-5 text-xs text-paper/60 leading-relaxed">
+            FOB Mundra &amp; Nhava Sheva (India) · LHD &amp; RHD Export Desk · English · Français · Português · العربية
+          </p>
         </div>
       </div>
 

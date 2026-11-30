@@ -24,6 +24,11 @@ export default function SiteSettingsEditor({ settings = {}, onSave }) {
   const [instagram, setInstagram] = useState(settings?.socialLinks?.instagram || '');
   const [linkedin, setLinkedin] = useState(settings?.socialLinks?.linkedin || '');
 
+  const [googleSiteVerification, setGoogleSiteVerification] = useState(
+    settings?.googleSiteVerification || ''
+  );
+  const [gaMeasurementId, setGaMeasurementId] = useState(settings?.gaMeasurementId || '');
+
   const [heroImages, setHeroImages] = useState(
     Array.isArray(settings?.heroImages) && settings.heroImages.length > 0
       ? settings.heroImages
@@ -47,6 +52,8 @@ export default function SiteSettingsEditor({ settings = {}, onSave }) {
     setFacebook(next.socialLinks?.facebook || '');
     setInstagram(next.socialLinks?.instagram || '');
     setLinkedin(next.socialLinks?.linkedin || '');
+    setGoogleSiteVerification(next.googleSiteVerification || '');
+    setGaMeasurementId(next.gaMeasurementId || '');
     setHeroImages(
       Array.isArray(next.heroImages) && next.heroImages.length > 0
         ? next.heroImages
@@ -78,6 +85,8 @@ export default function SiteSettingsEditor({ settings = {}, onSave }) {
         linkedin: linkedin.trim(),
       },
       heroImages: heroImages.filter(Boolean),
+      googleSiteVerification: googleSiteVerification.trim(),
+      gaMeasurementId: gaMeasurementId.trim(),
     };
 
     try {
@@ -323,6 +332,52 @@ export default function SiteSettingsEditor({ settings = {}, onSave }) {
               placeholder="https://linkedin.com/company/..."
               className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:border-amber-400"
             />
+          </div>
+        </div>
+      </div>
+
+      {/* SEO, Google Search Console & Analytics (GA4) */}
+      <div className="bg-[#131D2F] border border-slate-800 rounded-2xl p-6 space-y-4 shadow-lg">
+        <div>
+          <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+            5. SEO, Google Search Console &amp; Analytics (GA4)
+          </h3>
+          <p className="text-xs text-slate-400 mt-0.5">
+            Paste your Google verification code and GA4 Measurement ID here — no code edits required.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+              Google Search Console Verification Code
+            </label>
+            <input
+              type="text"
+              value={googleSiteVerification}
+              onChange={(e) => setGoogleSiteVerification(e.target.value)}
+              placeholder="Paste token or full <meta ...> tag from Google"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:border-amber-400"
+            />
+            <p className="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
+              From Search Console → Add Property → HTML tag. You can paste either the full meta tag or just the content token.
+            </p>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+              Google Analytics 4 Measurement ID
+            </label>
+            <input
+              type="text"
+              value={gaMeasurementId}
+              onChange={(e) => setGaMeasurementId(e.target.value)}
+              placeholder="G-XXXXXXXXXX"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:border-amber-400"
+            />
+            <p className="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
+              Optional. From Google Analytics → Admin → Data Streams → Web → Measurement ID (starts with G-).
+            </p>
           </div>
         </div>
       </div>

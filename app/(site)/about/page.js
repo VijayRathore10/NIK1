@@ -1,21 +1,55 @@
 import AboutSection from '@/components/AboutSection';
+import ExportMarketsSection from '@/components/ExportMarketsSection';
 import FaqSection from '@/components/FaqSection';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import {
+  buildBreadcrumbSchema,
+  OG_IMAGE_ALT,
+  OG_IMAGE_PATH,
+  serializeJsonLd,
+} from '@/lib/seo';
 
 export const revalidate = 300;
 
 export const metadata = {
-  title: 'About Us',
+  title: 'About NIK EXPORTS — Indian Commercial Vehicle Exporter',
   description:
-    'NIK EXPORTS is India’s leading export house specializing in commercial vehicles, agricultural machinery, and heavy equipment.',
+    'Learn about NIK EXPORTS India — trusted wholesale supplier of brand-new LHD & RHD Indian trucks, buses, JCB machinery, and tractors exported FOB Mundra / Nhava Sheva to Africa.',
   alternates: { canonical: '/about' },
+  openGraph: {
+    type: 'website',
+    title: 'About NIK EXPORTS — Indian Commercial Vehicle Exporter',
+    description:
+      'Trusted Indian export house supplying brand-new LHD & RHD trucks, buses, special vehicles, JCB machinery, and agricultural tractors to Africa and worldwide ports.',
+    url: '/about',
+    images: [{ url: OG_IMAGE_PATH, width: 1200, height: 630, alt: OG_IMAGE_ALT }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'About NIK EXPORTS — Indian Commercial Vehicle Exporter',
+    description:
+      'Trusted Indian export house supplying brand-new LHD & RHD trucks, buses, JCB machinery, and tractors FOB Mundra / Nhava Sheva.',
+    images: [OG_IMAGE_PATH],
+  },
 };
 
 export default function AboutPage() {
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'About Us', path: '/about' },
+  ]);
+
   return (
     <div className="pt-24 md:pt-32 pb-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
+      />
+
       <AboutSection />
+
+      <ExportMarketsSection />
 
       {/* FAQ Section */}
       <FaqSection />
@@ -29,11 +63,12 @@ export default function AboutPage() {
             <span className="mono-label text-xs uppercase font-bold text-[#E5A91A] tracking-widest mb-3 block">
               Partner With Us
             </span>
-            <h3 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold uppercase tracking-tight mb-4">
+            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold uppercase tracking-tight mb-4">
               Ready to Expand Your Global Fleet?
-            </h3>
+            </h2>
             <p className="text-white/80 text-base sm:text-lg leading-relaxed font-light">
-              Get in touch with our export specialists for vehicle availability, custom fabrication, and international CIF / FOB logistics solutions.
+              Get in touch with our export specialists for LHD &amp; RHD vehicle availability, custom
+              special-application fabrication, and FOB Mundra / Nhava Sheva or CIF Africa logistics.
             </p>
           </div>
 
